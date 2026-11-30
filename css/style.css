@@ -1,0 +1,378 @@
+/* ============================================
+   Jadwal Sholat PWA - Mobile-first CSS
+   Dioptimalkan untuk Android (satu layar)
+   Menggunakan adhan-js untuk perhitungan waktu sholat
+   ============================================ */
+
+:root {
+  --bg: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #334155;
+  --primary: #38bdf8;
+  --accent: #fbbf24;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --radius: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  padding: 12px 16px;
+  padding-top: calc(12px + var(--safe-top));
+  flex-shrink: 0;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--primary);
+}
+
+.brand h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.install-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--primary);
+  color: #0f172a;
+  border: none;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.install-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.location-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.location-bar svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+#locationName {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locate-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.locate-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.locate-btn:active {
+  background: var(--bg-card);
+}
+
+.date-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-btn:active {
+  background: var(--bg-card-hover);
+  transform: scale(0.9);
+}
+
+.date-display {
+  text-align: center;
+  flex: 1;
+}
+
+.date-gregorian {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.date-hijri {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.schedule-section {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 8px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  animation: fadeIn 0.4s ease forwards;
+  opacity: 0;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.schedule-item:hover {
+  border-color: var(--border);
+  transform: translateY(-1px);
+}
+
+.schedule-item.next {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(30, 41, 59, 0.8));
+  border-color: var(--primary);
+}
+
+.schedule-item.next .schedule-time {
+  color: var(--accent);
+}
+
+.schedule-item .schedule-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.schedule-item .schedule-name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.schedule-item .schedule-time {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+.schedule-item.next .schedule-time {
+  color: var(--accent);
+}
+
+.badge-next {
+  background: var(--primary);
+  color: #0f172a;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  margin-left: 6px;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 8px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+
+.offline-status {
+  color: var(--accent);
+  margin-top: 2px;
+  font-size: 0.7rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: calc(16px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card-hover);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  animation: slideUp 0.3s ease;
+  max-width: 90vw;
+  text-align: center;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.schedule-item:nth-child(1) { animation-delay: 0.05s; }
+.schedule-item:nth-child(2) { animation-delay: 0.1s; }
+.schedule-item:nth-child(3) { animation-delay: 0.15s; }
+.schedule-item:nth-child(4) { animation-delay: 0.2s; }
+.schedule-item:nth-child(5) { animation-delay: 0.25s; }
+.schedule-item:nth-child(6) { animation-delay: 0.3s; }
+.schedule-item:nth-child(7) { animation-delay: 0.35s; }
+.schedule-item:nth-child(8) { animation-delay: 0.4s; }
+
+@media (display-mode: standalone) {
+  .install-btn {
+    display: none !important;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+  }
+  .app-header {
+    background: linear-gradient(135deg, #ffffff, #e0f2fe);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand h1 {
+    color: #0f172a;
+  }
+  .location-bar {
+    color: #64748b;
+  }
+  .schedule-item.next {
+    background: linear-gradient(135deg, #e0f2fe, #f1f5f9);
+  }
+  .schedule-item.next .schedule-time {
+    color: #0284c7;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand h1 {
+    font-size: 1rem;
+  }
+  .schedule-item {
+    padding: 10px 14px;
+  }
+  .schedule-item .schedule-name {
+    font-size: 0.9rem;
+  }
+  .schedule-item .schedule-time {
+    font-size: 1rem;
+  }
+}
