@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <rect width="1080" height="1920" fill="#0f172a"/>
+  <rect x="40" y="80" width="1000" height="120" rx="24" fill="#1e293b"/>
+  <circle cx="80" cy="140" r="40" fill="#38bdf8"/>
+  <text x="160" y="110" font-family="sans-serif" font-size="36" fill="#f1f5f9" font-weight="bold">Jadwal Sholat</text>
+  <rect x="40" y="260" width="1000" height="80" rx="20" fill="#1e293b"/>
+  <rect x="40" y="380" width="1000" height="1200" rx="20" fill="#1e293b"/>
+  <rect x="80" y="460" width="450" height="90" rx="12" fill="#334155"/>
+  <rect x="550" y="460" width="450" height="90" rx="12" fill="#334155"/>
+</svg>
