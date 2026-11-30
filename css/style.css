@@ -45,6 +45,10 @@ body {
   overflow-x: hidden;
 }
 
+/* ============================================
+   Header
+   ============================================ */
+
 .app-header {
   background: linear-gradient(135deg, #0f172a, #1e3a5f);
   padding: 12px 16px;
@@ -65,11 +69,6 @@ body {
   gap: 8px;
 }
 
-.brand-icon {
-  width: 26px;
-  height: 26px;
-  color: var(--primary);
-}
 
 .brand h1 {
   font-size: 1.1rem;
@@ -138,6 +137,10 @@ body {
   background: var(--bg-card);
 }
 
+/* ============================================
+   Tanggal & Navigasi
+   ============================================ */
+
 .date-section {
   display: flex;
   align-items: center;
@@ -186,6 +189,10 @@ body {
   color: var(--text-muted);
 }
 
+/* ============================================
+   Jadwal Sholat
+   ============================================ */
+
 .schedule-section {
   flex: 1;
   min-height: 0;
@@ -228,13 +235,6 @@ body {
   color: var(--accent);
 }
 
-.schedule-item .schedule-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  margin-right: 12px;
-}
-
 .schedule-item .schedule-name {
   flex: 1;
   font-size: 0.95rem;
@@ -254,6 +254,7 @@ body {
   color: var(--accent);
 }
 
+/* Badge "Berikutnya" */
 .badge-next {
   background: var(--primary);
   color: #0f172a;
@@ -265,6 +266,10 @@ body {
   border-radius: 8px;
   margin-left: 6px;
 }
+
+/* ============================================
+   Footer
+   ============================================ */
 
 .app-footer {
   text-align: center;
@@ -280,6 +285,10 @@ body {
   margin-top: 2px;
   font-size: 0.7rem;
 }
+
+/* ============================================
+   Toast
+   ============================================ */
 
 .toast {
   position: fixed;
@@ -329,11 +338,21 @@ body {
 .schedule-item:nth-child(7) { animation-delay: 0.35s; }
 .schedule-item:nth-child(8) { animation-delay: 0.4s; }
 
+/* ============================================
+   Mode standalone (aplikasi terinstall)
+   Sembunyikan tombol install saat aplikasi
+   berjalan sebagai aplikasi native
+   ============================================ */
+
 @media (display-mode: standalone) {
   .install-btn {
     display: none !important;
   }
 }
+
+/* ============================================
+   Light mode (native)
+   ============================================ */
 
 @media (prefers-color-scheme: light) {
   :root {
@@ -344,34 +363,46 @@ body {
     --text-muted: #64748b;
     --border: #cbd5e1;
   }
+
   .app-header {
     background: linear-gradient(135deg, #ffffff, #e0f2fe);
     border-bottom: 1px solid var(--border);
   }
+
   .brand h1 {
     color: #0f172a;
   }
+
   .location-bar {
     color: #64748b;
   }
+
   .schedule-item.next {
     background: linear-gradient(135deg, #e0f2fe, #f1f5f9);
   }
+
   .schedule-item.next .schedule-time {
     color: #0284c7;
   }
 }
 
+/* ============================================
+   Mobile responsive
+   ============================================ */
+
 @media (max-width: 480px) {
   .brand h1 {
     font-size: 1rem;
   }
+
   .schedule-item {
     padding: 10px 14px;
   }
+
   .schedule-item .schedule-name {
     font-size: 0.9rem;
   }
+
   .schedule-item .schedule-time {
     font-size: 1rem;
   }

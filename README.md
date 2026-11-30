@@ -36,7 +36,7 @@ pwa-adhan-js/
 
 Cukup buka file `index.html` di browser, atau layani melalui server lokal (mis. Laragon):
 
-1. Letakkan folder ini di `C:\\laragon\\www\\pwa-adhan-js`
+1. Letakkan folder ini di `C:\laragon\www\pwa-adhan-js`
 2. Buka `http://localhost/pwa-adhan-js/` di browser
 3. Untuk fitur PWA lengkap, gunakan melalui HTTPS (diperlukan untuk instalasi aplikasi)
 
