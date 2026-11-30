@@ -361,15 +361,6 @@ function loadSavedLocation() {
 // Install PWA
 // ============================================
 
-function isSecureContext() {
-  return (
-    location.protocol === 'https:' ||
-    location.hostname === 'localhost' ||
-    location.hostname === '127.0.0.1' ||
-    location.hostname === '::1'
-  );
-}
-
 function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -396,10 +387,11 @@ function showInstallButton() {
 }
 
 function setupInstallPrompt() {
-  // Install PWA hanya tersedia di koneksi aman (HTTPS) atau localhost
-  if (!isSecureContext()) {
-    hideInstallButton();
-    showToast('Install PWA hanya tersedia di HTTPS atau localhost');
+  // Reset status instalasi jika ada parameter ?reset-install=1
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('reset-install') === '1') {
+    localStorage.removeItem(CONFIG.storageInstalledKey);
+    showToast('Status instalasi direset. Silakan muat ulang halaman.');
     return;
   }
 
