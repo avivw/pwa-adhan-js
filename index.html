@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jadwal Sholat">
+  <meta name="description" content="Aplikasi jadwal sholat dan imsakiah dengan adhan-js untuk Android mobile">
+  <title>Jadwal Sholat - PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- adhan-js library -->
+  <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.6/lib/bundles/adhan.umd.min.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>Jadwal Sholat</h1>
+      </div>
+      <button id="btnInstall" class="install-btn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M12 2l-7 7M12 2l7 7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Install
+      </button>
+    </div>
+    <div class="location-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="10" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="locationName">Mendeteksi lokasi...</span>
+      <button id="btnLocate" class="locate-btn" title="Perbarui lokasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Tanggal & Navigasi -->
+  <div class="date-section">
+    <button id="btnPrev" class="nav-btn" title="Hari sebelumnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="15" y1="19" x2="9" y2="13" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="15" y1="5" x2="9" y2="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="date-display">
+      <div class="date-gregorian" id="dateGregorian">Memuat...</div>
+      <div class="date-hijri" id="dateHijri">--</div>
+    </div>
+    <button id="btnNext" class="nav-btn" title="Hari berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="9" y1="19" x2="15" y2="13" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="9" y1="5" x2="15" y2="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Jadwal Sholat -->
+  <section class="schedule-section">
+    <div class="schedule-list" id="scheduleList">
+      <!-- Jadwal akan diisi oleh JavaScript -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div>jadwal-sholat-pwa &bull; adhan-js</div>
+    <div id="offlineStatus" class="offline-status" hidden>
+      <span>●</span> Offline
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
