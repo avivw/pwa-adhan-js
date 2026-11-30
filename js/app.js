@@ -5,6 +5,10 @@
 
 'use strict';
 
+// ============================================
+// Konfigurasi
+// ============================================
+
 const CONFIG = {
   defaultMethod: 'karachi',
   defaultLat: -6.8,
@@ -13,6 +17,10 @@ const CONFIG = {
   storageLocationKey: 'jadwal-sholat-location',
   storageInstalledKey: 'jadwal-sholat-installed'
 };
+
+// ============================================
+// State
+// ============================================
 
 const state = {
   currentDate: new Date(),
@@ -23,6 +31,10 @@ const state = {
   deferredPrompt: null,
   isLoading: false
 };
+
+// ============================================
+// Elemen DOM
+// ============================================
 
 const elements = {
   btnInstall: document.getElementById('btnInstall'),
@@ -36,6 +48,10 @@ const elements = {
   offlineStatus: document.getElementById('offlineStatus'),
   toast: document.getElementById('toast')
 };
+
+// ============================================
+// Ikon untuk setiap waktu sholat (SVG inline)
+// ============================================
 
 const PRAYER_ICONS = {
   imsak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -63,6 +79,10 @@ const PRAYER_NAMES = {
 
 const PRAYER_ORDER = ['imsak', 'fajr', 'sunrise', 'dhuha', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
+// ============================================
+// Utilitas
+// ============================================
+
 function formatDate(date) {
   const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
   return date.toLocaleDateString('id-ID', options);
@@ -84,6 +104,10 @@ function setOfflineStatus(isOffline) {
   elements.offlineStatus.hidden = !isOffline;
 }
 
+// ============================================
+// Fungsi untuk mendapatkan parameter perhitungan
+// ============================================
+
 function getCalculationMethod(methodName) {
   const methods = {
     'karachi': adhan.CalculationMethod.Karachi(),
@@ -103,13 +127,19 @@ function getCalculationMethod(methodName) {
   return methods[methodName] || methods['karachi'];
 }
 
+// ============================================
+// Fungsi untuk memuat jadwal sholat menggunakan adhan-js
+// ============================================
+
 function loadSchedule() {
   try {
     const coords = new adhan.Coordinates(state.latitude, state.longitude);
     const date = new Date(state.currentDate);
     const params = getCalculationMethod(CONFIG.defaultMethod);
+
     const prayerTimes = new adhan.PrayerTimes(coords, date, params);
     state.prayerTimes = prayerTimes;
+
     renderSchedule();
     highlightNextPrayer();
   } catch (error) {
@@ -118,12 +148,22 @@ function loadSchedule() {
   }
 }
 
+// ============================================
+// Render jadwal sholat ke DOM
+// ============================================
+
 function renderSchedule() {
   if (!state.prayerTimes) return;
+
   elements.scheduleList.innerHTML = '';
+
   const pt = state.prayerTimes;
+
+  // adhan-js provides: fajr, sunrise, dhuhr, asr, maghrib, isha, sunset
+  // Calculate imsak (10 min before fajr) and dhuha (15 min after sunrise)
   const imsak = new Date(pt.fajr.getTime() - 10 * 60 * 1000);
   const dhuha = new Date(pt.sunrise.getTime() + 15 * 60 * 1000);
+
   const times = [
     { key: 'imsak', time: imsak },
     { key: 'fajr', time: pt.fajr },
@@ -134,6 +174,7 @@ function renderSchedule() {
     { key: 'maghrib', time: pt.maghrib },
     { key: 'isha', time: pt.isha }
   ];
+
   times.forEach((item, index) => {
     const el = document.createElement('div');
     el.className = `schedule-item${index === 0 ? ' next' : ''}`;
@@ -144,6 +185,7 @@ function renderSchedule() {
     `;
     elements.scheduleList.appendChild(el);
   });
+
   const items = elements.scheduleList.querySelectorAll('.schedule-item');
   items.forEach((item, i) => {
     item.style.animation = 'none';
@@ -153,15 +195,33 @@ function renderSchedule() {
   });
 }
 
+// ============================================
+// Highlight waktu sholat berikutnya
+// ============================================
+
 function highlightNextPrayer() {
   if (!state.prayerTimes) return;
+
   const now = new Date();
   const items = elements.scheduleList.querySelectorAll('.schedule-item');
+
   items.forEach(item => item.classList.remove('next'));
+
   const pt = state.prayerTimes;
   const imsak = new Date(pt.fajr.getTime() - 10 * 60 * 1000);
   const dhuha = new Date(pt.sunrise.getTime() + 15 * 60 * 1000);
-  const times = [imsak, pt.fajr, pt.sunrise, dhuha, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
+
+  const times = [
+    imsak,
+    pt.fajr,
+    pt.sunrise,
+    dhuha,
+    pt.dhuhr,
+    pt.asr,
+    pt.maghrib,
+    pt.isha
+  ];
+
   let nextIndex = -1;
   for (let i = 0; i < times.length; i++) {
     if (times[i] > now) {
@@ -169,9 +229,19 @@ function highlightNextPrayer() {
       break;
     }
   }
-  if (nextIndex === -1) nextIndex = 0;
-  if (items[nextIndex]) items[nextIndex].classList.add('next');
+
+  if (nextIndex === -1) {
+    nextIndex = 0;
+  }
+
+  if (items[nextIndex]) {
+    items[nextIndex].classList.add('next');
+  }
 }
+
+// ============================================
+// Navigasi tanggal
+// ============================================
 
 function changeDate(delta) {
   state.currentDate = new Date(state.currentDate);
@@ -180,12 +250,17 @@ function changeDate(delta) {
   loadSchedule();
 }
 
+// ============================================
+// Perbarui tampilan tanggal
+// ============================================
+
 function updateDateDisplay() {
   elements.dateGregorian.textContent = formatDate(state.currentDate);
   const hijriDate = getHijriDate(state.currentDate);
   elements.dateHijri.textContent = hijriDate;
 }
 
+// Konversi Gregorian ke Hijri (approximasi sederhana)
 function getHijriDate(gregorianDate) {
   const gregorianEpoch = new Date(gregorianDate.getFullYear(), gregorianDate.getMonth(), gregorianDate.getDate()).getTime();
   const hijriStart = new Date(622, 6, 16).getTime();
@@ -194,23 +269,32 @@ function getHijriDate(gregorianDate) {
   const remainingDays = diffDays % 354.367;
   const hijriMonth = Math.floor(remainingDays / 29.53) + 1;
   const hijriDay = Math.floor(remainingDays % 29.53) + 1;
+
   const monthNames = ['Muharram', 'Safar', 'Rabi\'ul Awwal', 'Rabi\'ul Akhir',
     'Jumadil Awwal', 'Jumadil Akhir', 'Rajab', 'Sya\'ban',
     'Ramadan', 'Syawal', 'Dzulqaidah', 'Dzulhijjah'];
+
   return `${hijriDay} ${monthNames[hijriMonth - 1] || 'Muharram'} ${hijriYear} H`;
 }
+
+// ============================================
+// Geolokasi
+// ============================================
 
 function getLocation() {
   if (!navigator.geolocation) {
     showToast('Geolokasi tidak didukung oleh browser ini');
     return;
   }
+
   elements.btnLocate.disabled = true;
   elements.btnLocate.style.opacity = '0.6';
+
   navigator.geolocation.getCurrentPosition(
     (position) => {
       state.latitude = position.coords.latitude;
       state.longitude = position.coords.longitude;
+
       fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${state.latitude}&longitude=${state.longitude}&localityLanguage=id`)
         .then((response) => response.json())
         .then((data) => {
@@ -231,6 +315,7 @@ function getLocation() {
           saveLocation();
           loadSchedule();
         });
+
       elements.btnLocate.disabled = false;
       elements.btnLocate.style.opacity = '1';
       showToast('Lokasi diperbarui');
@@ -245,8 +330,16 @@ function getLocation() {
   );
 }
 
+// ============================================
+// Simpan & muat lokasi
+// ============================================
+
 function saveLocation() {
-  const locationData = { lat: state.latitude, lng: state.longitude, name: state.locationName };
+  const locationData = {
+    lat: state.latitude,
+    lng: state.longitude,
+    name: state.locationName
+  };
   localStorage.setItem(CONFIG.storageLocationKey, JSON.stringify(locationData));
 }
 
@@ -264,6 +357,19 @@ function loadSavedLocation() {
   }
 }
 
+// ============================================
+// Install PWA
+// ============================================
+
+function isSecureContext() {
+  return (
+    location.protocol === 'https:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1' ||
+    location.hostname === '::1'
+  );
+}
+
 function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -276,45 +382,85 @@ function isAppInstalled() {
 }
 
 function hideInstallButton() {
-  if (elements.btnInstall) elements.btnInstall.hidden = true;
+  if (elements.btnInstall) {
+    elements.btnInstall.hidden = true;
+    elements.btnInstall.style.display = 'none';
+  }
+}
+
+function showInstallButton() {
+  if (elements.btnInstall) {
+    elements.btnInstall.hidden = false;
+    elements.btnInstall.style.display = 'flex';
+  }
 }
 
 function setupInstallPrompt() {
+  // Install PWA hanya tersedia di koneksi aman (HTTPS) atau localhost
+  if (!isSecureContext()) {
+    hideInstallButton();
+    showToast('Install PWA hanya tersedia di HTTPS atau localhost');
+    return;
+  }
+
   if (isStandalone() || isAppInstalled()) {
     hideInstallButton();
     return;
   }
+
   const displayModeQuery = window.matchMedia('(display-mode: standalone)');
   const handleDisplayModeChange = (e) => {
-    if (e.matches) hideInstallButton();
+    if (e.matches) {
+      hideInstallButton();
+    }
   };
   displayModeQuery.addEventListener('change', handleDisplayModeChange);
+
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     state.deferredPrompt = event;
     if (!isStandalone() && elements.btnInstall) {
-      elements.btnInstall.hidden = false;
+      showInstallButton();
     }
   });
+
   if (elements.btnInstall) {
     elements.btnInstall.addEventListener('click', async () => {
-      if (!state.deferredPrompt) return;
-      state.deferredPrompt.prompt();
-      const { outcome } = await state.deferredPrompt.userChoice;
-      console.log('Install outcome:', outcome);
-      if (outcome === 'accepted') {
-        showToast('Aplikasi berhasil diinstal');
+      if (!state.deferredPrompt) {
+        showToast('Fitur install tidak tersedia saat ini. Coba buka ulang aplikasi.');
+        return;
       }
+
+      try {
+        state.deferredPrompt.prompt();
+        const { outcome } = await state.deferredPrompt.userChoice;
+        console.log('Install outcome:', outcome);
+
+        if (outcome === 'accepted') {
+          showToast('Aplikasi berhasil diinstal');
+        } else {
+          showToast('Installasi dibatalkan');
+        }
+      } catch (error) {
+        console.error('Error saat install:', error);
+        showToast('Gagal memulai instalasi');
+      }
+
       state.deferredPrompt = null;
-      if (elements.btnInstall) elements.btnInstall.hidden = true;
+      hideInstallButton();
     });
   }
+
   window.addEventListener('appinstalled', () => {
     localStorage.setItem(CONFIG.storageInstalledKey, 'true');
     showToast('Aplikasi telah diinstal');
     hideInstallButton();
   });
 }
+
+// ============================================
+// Service Worker
+// ============================================
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
@@ -327,11 +473,13 @@ function registerServiceWorker() {
           console.error('Service Worker gagal:', error);
         });
     });
+
     window.addEventListener('online', () => {
       setOfflineStatus(false);
       showToast('Kembali online');
       loadSchedule();
     });
+
     window.addEventListener('offline', () => {
       setOfflineStatus(true);
       showToast('Anda sedang offline');
@@ -339,16 +487,32 @@ function registerServiceWorker() {
   }
 }
 
+// ============================================
+// Inisialisasi
+// ============================================
+
 function init() {
   loadSavedLocation();
-  if (elements.locationName) elements.locationName.textContent = state.locationName;
-  if (elements.btnPrev) elements.btnPrev.addEventListener('click', () => changeDate(-1));
-  if (elements.btnNext) elements.btnNext.addEventListener('click', () => changeDate(1));
-  if (elements.btnLocate) elements.btnLocate.addEventListener('click', getLocation);
+
+  if (elements.locationName) {
+    elements.locationName.textContent = state.locationName;
+  }
+
+  if (elements.btnPrev) {
+    elements.btnPrev.addEventListener('click', () => changeDate(-1));
+  }
+  if (elements.btnNext) {
+    elements.btnNext.addEventListener('click', () => changeDate(1));
+  }
+  if (elements.btnLocate) {
+    elements.btnLocate.addEventListener('click', getLocation);
+  }
+
   updateDateDisplay();
   setupInstallPrompt();
   registerServiceWorker();
   loadSchedule();
+
   setInterval(highlightNextPrayer, 60000);
 }
 
