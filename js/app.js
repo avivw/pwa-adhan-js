@@ -369,6 +369,32 @@ function showInstallButton() {
   }
 }
 
+/**
+ * Fungsi untuk memeriksa apakah PWA bisa diinstal
+ * @returns {Object} { available: boolean, deferredPrompt: Event }
+ */
+function checkInstallAvailability() {
+  // Cek apakah beforeinstallprompt event tersedia
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+
+  // Trigger the event manually if not fired yet (some browsers need user interaction)
+  const triggerInstallEvent = () => {
+    const event = new Event('beforeinstallprompt', { bubbles: true });
+    window.dispatchEvent(event);
+    return event;
+  };
+
+  return {
+    available: false, // Will be set when event fires
+    deferredPrompt: null
+  };
+}
+
 function setupInstallPrompt() {
   // Reset status instalasi jika ada parameter ?reset-install=1
   const urlParams = new URLSearchParams(window.location.search);
@@ -391,34 +417,41 @@ function setupInstallPrompt() {
   };
   displayModeQuery.addEventListener('change', handleDisplayModeChange);
 
+  // Listen for beforeinstallprompt event
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     state.deferredPrompt = event;
+    console.log('beforeinstallprompt event fired', event);
     if (!isStandalone() && elements.btnInstall) {
       showInstallButton();
     }
   });
 
+  // Fallback: cek availability dan tetapkan tombol install jika event tersedia
+  const availability = checkInstallAvailability();
+
   if (elements.btnInstall) {
     elements.btnInstall.addEventListener('click', async () => {
-      if (!state.deferredPrompt) {
-        showToast('Fitur install tidak tersedia saat ini. Coba buka ulang aplikasi.');
-        return;
-      }
+      // Gunakan deferredPrompt dari state jika tersedia
+      if (state.deferredPrompt) {
+        try {
+          state.deferredPrompt.prompt();
+          const { outcome } = await state.deferredPrompt.userChoice;
+          console.log('Install outcome:', outcome);
 
-      try {
-        state.deferredPrompt.prompt();
-        const { outcome } = await state.deferredPrompt.userChoice;
-        console.log('Install outcome:', outcome);
-
-        if (outcome === 'accepted') {
-          showToast('Aplikasi berhasil diinstal');
-        } else {
-          showToast('Installasi dibatalkan');
+          if (outcome === 'accepted') {
+            showToast('Aplikasi berhasil diinstal');
+          } else {
+            showToast('Installasi dibatalkan');
+          }
+        } catch (error) {
+          console.error('Error saat install:', error);
+          showToast('Gagal memulai instalasi');
         }
-      } catch (error) {
-        console.error('Error saat install:', error);
-        showToast('Gagal memulai instalasi');
+      } else {
+        // Fallback: tampilkan instruksi manual install
+        showToast('Fitur install tidak tersedia secara otomatis.');
+        showManualInstallInstructions();
       }
 
       state.deferredPrompt = null;
@@ -431,6 +464,26 @@ function setupInstallPrompt() {
     showToast('Aplikasi telah diinstal');
     hideInstallButton();
   });
+}
+
+/**
+ * Menampilkan instruksi instalasi manual untuk pengguna
+ */
+function showManualInstallInstructions() {
+  // Buat toast custom dengan instruksi
+  const toast = document.getElementById('toast');
+  if (toast) {
+    toast.innerHTML = `
+      <strong>Instal Aplikasi</strong><br>
+      1. Klik tombol <kbd>...</kbd> atau <kbd>Menu</kbd> di browser<br>
+      2. Pilih "Install Jadwal Sholat" atau "Add to Home Screen"<br>
+      3. Konfirmasi instalasi
+    `;
+    toast.hidden = false;
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 8000);
+  }
 }
 
 // ============================================
