@@ -75,6 +75,10 @@ body {
   font-weight: 700;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .install-btn {
   display: flex;
   align-items: center;

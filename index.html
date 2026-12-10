@@ -36,7 +36,8 @@
       <span id="locationName">Mendeteksi lokasi...</span>
       <button id="btnLocate" class="locate-btn" title="Perbarui lokasi">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
     </div>
@@ -46,8 +47,7 @@
   <div class="date-section">
     <button id="btnPrev" class="nav-btn" title="Hari sebelumnya">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="15" y1="19" x2="9" y2="13" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="15" y1="5" x2="9" y2="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
     <div class="date-display">
@@ -56,8 +56,7 @@
     </div>
     <button id="btnNext" class="nav-btn" title="Hari berikutnya">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="9" y1="19" x2="15" y2="13" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="9" y1="5" x2="15" y2="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
   </div>
