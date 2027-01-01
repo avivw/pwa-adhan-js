@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" id="themeColorMeta" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Jadwal Sholat">
-  <meta name="description" content="Aplikasi jadwal sholat dan imsakiah dengan adhan-js untuk Android mobile">
+  <meta name="description" content="Jadwal sholat, arah kiblat, kalender hijriah, dan pelacak ibadah pribadi dengan adhan-js.">
   <title>Jadwal Sholat - PWA</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
@@ -17,64 +17,150 @@
 <body>
   <!-- Header -->
   <header class="app-header">
-    <div class="header-top">
-      <div class="brand">
-        <h1>Jadwal Sholat</h1>
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <strong>🕌 Jadwal Sholat</strong>
+        </div>
+        <div class="header-actions">
+          <button id="btnInstall" class="install-btn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v14M12 16l-5-5M12 16l5-5M4 20h16" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Install
+          </button>
+          <select id="citySelect" class="city-select" aria-label="Pilih kota"></select>
+          <button id="btnLocate" class="locate-btn" title="Deteksi lokasi GPS" aria-label="Deteksi lokasi GPS">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
-      <button id="btnInstall" class="install-btn" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2v20M12 2l-7 7M12 2l7 7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        Install
-      </button>
-    </div>
-    <div class="location-bar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="12" cy="10" r="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span id="locationName">Mendeteksi lokasi...</span>
-      <button id="btnLocate" class="locate-btn" title="Perbarui lokasi">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+
+      <div class="countdown-box">
+        <div id="nextPrayerName" class="next-prayer-label">Memuat jadwal...</div>
+        <h2 id="countdownTimer" class="countdown-timer">--:--:--</h2>
+        <div class="hijri-badge" id="hijriDateDisplay">Memuat tanggal Hijriah...</div>
+      </div>
     </div>
   </header>
 
-  <!-- Tanggal & Navigasi -->
-  <div class="date-section">
-    <button id="btnPrev" class="nav-btn" title="Hari sebelumnya">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-    <div class="date-display">
-      <div class="date-gregorian" id="dateGregorian">Memuat...</div>
-      <div class="date-hijri" id="dateHijri">--</div>
+  <main class="container">
+    <div id="offlineStatus" class="offline-banner" hidden>
+      <span>●</span> Anda sedang offline — menampilkan perhitungan lokal
     </div>
-    <button id="btnNext" class="nav-btn" title="Hari berikutnya">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </div>
 
-  <!-- Jadwal Sholat -->
-  <section class="schedule-section">
-    <div class="schedule-list" id="scheduleList">
-      <!-- Jadwal akan diisi oleh JavaScript -->
-    </div>
-  </section>
+    <!-- TAB 1: JADWAL SHOLAT -->
+    <section id="tab-jadwal" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="scheduleTitle">Jadwal Sholat Hari Ini</h3>
+          <div class="date-nav">
+            <button id="btnPrev" class="date-nav-btn" title="Hari sebelumnya" aria-label="Hari sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="btnToday" class="date-today-btn" title="Kembali ke hari ini" hidden>Hari Ini</button>
+            <button id="btnNext" class="date-nav-btn" title="Hari berikutnya" aria-label="Hari berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="date-subtitle">
+          <span id="dateGregorian">Memuat...</span>
+          <span class="date-sep">&bull;</span>
+          <span id="locationName">Kudus</span>
+        </div>
+        <div id="prayerList" class="prayer-list"></div>
+      </div>
+    </section>
 
-  <!-- Footer -->
-  <footer class="app-footer">
-    <div>jadwal-sholat-pwa &bull; adhan-js</div>
-    <div id="offlineStatus" class="offline-status" hidden>
-      <span>●</span> Offline
-    </div>
-  </footer>
+    <!-- TAB 2: ARAH KIBLAT -->
+    <section id="tab-kiblat" class="tab-content">
+      <div class="card">
+        <h3>Arah Kiblat</h3>
+        <div class="compass-wrap">
+          <div class="compass">
+            <span class="compass-north">U</span>
+            <span class="compass-east">T</span>
+            <span class="compass-south">S</span>
+            <span class="compass-west">B</span>
+            <div class="qibla-arrow" id="qiblaArrow"></div>
+          </div>
+          <p><strong id="qiblaDegree">--°</strong> dari arah Utara</p>
+          <small class="muted-note">
+            Arahkan bagian atas HP ke Utara untuk melihat posisi Ka'bah dari <span id="qiblaLocation">Kudus</span>.
+          </small>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KALENDER HIJRIAH -->
+    <section id="tab-kalender" class="tab-content">
+      <div class="card">
+        <h3>Kalender Hijriah &amp; Hari Penting</h3>
+        <p class="hijri-summary">Hari ini: <strong id="hijriFullText">--</strong></p>
+        <div class="event-item"><span>Puasa Ayyamul Bidh</span><strong>13, 14, 15 tiap bulan</strong></div>
+        <div class="event-item"><span>Awal Ramadhan</span><strong>1 Ramadhan</strong></div>
+        <div class="event-item"><span>Nuzulul Qur'an</span><strong>17 Ramadhan</strong></div>
+        <div class="event-item"><span>Idul Fitri</span><strong>1 Syawal</strong></div>
+        <div class="event-item"><span>Puasa Arafah</span><strong>9 Dzulhijjah</strong></div>
+        <div class="event-item"><span>Idul Adha</span><strong>10 Dzulhijjah</strong></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PELACAK IBADAH -->
+    <section id="tab-ibadah" class="tab-content">
+      <div class="card">
+        <h3>Target Ibadah Harian</h3>
+        <div id="checklistContainer"></div>
+      </div>
+      <div class="card">
+        <h3>Tasbih Digital</h3>
+        <div class="tasbih-box">
+          <div class="tasbih-label">Subhanallah / Alhamdulillah / Allahu Akbar</div>
+          <div class="tasbih-count" id="tasbihCount">0</div>
+          <div class="tasbih-actions">
+            <button type="button" class="btn" id="btnTasbihAdd">+ Hitung Dzikir</button>
+            <button type="button" class="btn-outline" id="btnTasbihReset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KUSTOMISASI -->
+    <section id="tab-tema" class="tab-content">
+      <div class="card">
+        <h3>Kustomisasi Tampilan</h3>
+        <p class="theme-desc">Pilih nuansa warna aplikasi sesuai seleramu:</p>
+        <div class="theme-buttons">
+          <button type="button" class="btn theme-btn theme-btn-default" data-theme-choice="default">Hijau Zamrud</button>
+          <button type="button" class="btn theme-btn theme-btn-dark" data-theme-choice="dark">Mode Gelap</button>
+          <button type="button" class="btn theme-btn theme-btn-gold" data-theme-choice="gold">Klasik Emas</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tentang Aplikasi</h3>
+        <p class="about-text">
+          Perhitungan jadwal sholat &amp; arah kiblat dilakukan secara lokal di perangkat menggunakan <strong>adhan-js</strong> (metode Singapura / Kemenag RI, madhab Syafi'i).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button type="button" class="nav-btn active" data-tab="jadwal">🕌<span>Jadwal</span></button>
+    <button type="button" class="nav-btn" data-tab="kiblat">🧭<span>Kiblat</span></button>
+    <button type="button" class="nav-btn" data-tab="kalender">📅<span>Hijriah</span></button>
+    <button type="button" class="nav-btn" data-tab="ibadah">📿<span>Ibadah</span></button>
+    <button type="button" class="nav-btn" data-tab="tema">🎨<span>Tema</span></button>
+  </nav>
 
   <!-- Toast -->
   <div id="toast" class="toast" hidden></div>

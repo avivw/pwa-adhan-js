@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jadwal-sholat-adhan-v3';
+const CACHE_NAME = 'jadwal-sholat-adhan-v4';
 const ASSETS = [
   './',
   './index.html',

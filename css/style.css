@@ -1,48 +1,66 @@
 /* ============================================
-   Jadwal Sholat PWA - Mobile-first CSS
-   Dioptimalkan untuk Android (satu layar)
-   Menggunakan adhan-js untuk perhitungan waktu sholat
+   Jadwal Sholat PWA
+   Layout mengikuti layout-sample/layout.html
+   Menggunakan adhan-js untuk perhitungan lokal
    ============================================ */
 
 :root {
-  --bg: #0f172a;
-  --bg-card: #1e293b;
-  --bg-card-hover: #334155;
-  --primary: #38bdf8;
-  --accent: #fbbf24;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: #334155;
-  --radius: 10px;
+  --primary: #0f766e;
+  --primary-light: #ccfbf1;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+[data-theme="dark"] {
+  --primary: #14b8a6;
+  --primary-light: #115e59;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: #334155;
+}
+
+[data-theme="gold"] {
+  --primary: #b45309;
+  --primary-light: #fef3c7;
+  --bg: #fffbeb;
+  --card: #ffffff;
+  --text: #451a03;
+  --muted: #78350f;
+  --border: #fde68a;
+}
+
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-html {
-  font-size: 16px;
-  -webkit-text-size-adjust: 100%;
-  height: 100%;
+[hidden] {
+  display: none !important;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
-  line-height: 1.4;
-  overflow-x: hidden;
+  padding-bottom: calc(80px + var(--safe-bottom));
+  transition: background 0.2s, color 0.2s;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.container {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px;
 }
 
 /* ============================================
@@ -50,86 +68,70 @@ body {
    ============================================ */
 
 .app-header {
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
-  padding: 12px 16px;
-  padding-top: calc(12px + var(--safe-top));
-  flex-shrink: 0;
+  background: var(--primary);
+  color: #fff;
+  padding: calc(20px + var(--safe-top)) 16px 20px;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header-inner {
+  padding: 0;
 }
 
 .header-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
 }
 
-
-.brand h1 {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.install-btn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--primary);
-  color: #0f172a;
-  border: none;
-  border-radius: 16px;
-  padding: 6px 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.install-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.location-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.location-bar svg {
-  width: 14px;
-  height: 14px;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-#locationName {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.brand strong {
+  font-size: 16px;
   white-space: nowrap;
 }
 
-.locate-btn {
-  background: none;
-  border: none;
-  color: var(--primary);
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.city-select {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  max-width: 150px;
   cursor: pointer;
-  padding: 2px;
+}
+
+.city-select option {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.locate-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.locate-btn:active {
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .locate-btn svg {
@@ -137,157 +139,432 @@ body {
   height: 16px;
 }
 
-.locate-btn:active {
-  background: var(--bg-card);
-}
-
-/* ============================================
-   Tanggal & Navigasi
-   ============================================ */
-
-.date-section {
+.install-btn {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.nav-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
+  gap: 4px;
+  background: #ffffff;
+  color: var(--primary);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.nav-btn svg {
-  width: 20px;
-  height: 20px;
+.install-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
-.nav-btn:active {
-  background: var(--bg-card-hover);
-  transform: scale(0.9);
-}
-
-.date-display {
+.countdown-box {
   text-align: center;
-  flex: 1;
+  padding: 8px 0 4px;
 }
 
-.date-gregorian {
-  font-size: 0.95rem;
-  font-weight: 600;
+.next-prayer-label {
+  font-size: 14px;
+  opacity: 0.92;
 }
 
-.date-hijri {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.countdown-timer {
+  font-size: 28px;
+  letter-spacing: 1px;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hijri-badge {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* ============================================
+   Offline Banner
+   ============================================ */
+
+.offline-banner {
+  background: var(--primary-light);
+  color: var(--text);
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* ============================================
+   Cards
+   ============================================ */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.card-header h3 {
+  margin-bottom: 0;
 }
 
 /* ============================================
    Jadwal Sholat
    ============================================ */
 
-.schedule-section {
-  flex: 1;
-  min-height: 0;
-  padding: 0 16px 8px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-.schedule-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.schedule-item {
+.date-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: var(--bg-card);
-  border-radius: var(--radius);
-  padding: 10px 16px;
-  animation: fadeIn 0.4s ease forwards;
-  opacity: 0;
-  border: 1px solid transparent;
-  transition: all 0.2s ease;
+  gap: 4px;
 }
 
-.schedule-item:hover {
-  border-color: var(--border);
-  transform: translateY(-1px);
-}
-
-.schedule-item.next {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(30, 41, 59, 0.8));
-  border-color: var(--primary);
-}
-
-.schedule-item.next .schedule-time {
-  color: var(--accent);
-}
-
-.schedule-item .schedule-name {
-  flex: 1;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.schedule-item .schedule-time {
-  font-size: 1.1rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--primary);
-  flex-shrink: 0;
-  margin-left: 10px;
-}
-
-.schedule-item.next .schedule-time {
-  color: var(--accent);
-}
-
-/* Badge "Berikutnya" */
-.badge-next {
-  background: var(--primary);
-  color: #0f172a;
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
+.date-nav-btn {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  margin-left: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.date-nav-btn:active {
+  background: var(--primary-light);
+}
+
+.date-nav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.date-today-btn {
+  background: var(--primary-light);
+  color: var(--text);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 0 8px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.date-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.date-sep {
+  opacity: 0.6;
+}
+
+.prayer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.prayer-row:last-child {
+  margin-bottom: 0;
+}
+
+.prayer-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-row.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  font-weight: 700;
 }
 
 /* ============================================
-   Footer
+   Kiblat
    ============================================ */
 
-.app-footer {
-  text-align: center;
-  padding: 8px;
-  padding-bottom: calc(8px + var(--safe-bottom));
-  color: var(--text-muted);
-  font-size: 0.65rem;
-  flex-shrink: 0;
+.compass-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
 }
 
-.offline-status {
-  color: var(--accent);
-  margin-top: 2px;
-  font-size: 0.7rem;
+.compass {
+  width: 180px;
+  height: 180px;
+  border: 6px solid var(--primary);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.compass-north,
+.compass-east,
+.compass-south,
+.compass-west {
+  position: absolute;
+  font-weight: bold;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.compass-north {
+  top: 6px;
+  color: #ef4444;
+  font-size: 13px;
+}
+
+.compass-south {
+  bottom: 6px;
+}
+
+.compass-east {
+  right: 8px;
+}
+
+.compass-west {
+  left: 8px;
+}
+
+.qibla-arrow {
+  width: 4px;
+  height: 130px;
+  background: linear-gradient(to top, transparent 50%, var(--primary) 50%);
+  position: absolute;
+  transition: transform 0.5s ease;
+}
+
+.qibla-arrow::after {
+  content: "🕋";
+  position: absolute;
+  top: -12px;
+  left: -9px;
+  font-size: 18px;
+}
+
+.muted-note {
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+  font-size: 12px;
+  max-width: 300px;
+}
+
+/* ============================================
+   Kalender Hijriah
+   ============================================ */
+
+.hijri-summary {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.event-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.event-item:last-child {
+  border-bottom: none;
+}
+
+/* ============================================
+   Pelacak Ibadah & Tasbih
+   ============================================ */
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.check-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.tasbih-box {
+  text-align: center;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.tasbih-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tasbih-count {
+  font-size: 36px;
+  font-weight: bold;
+  color: var(--primary);
+  margin: 8px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbih-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.btn:active {
+  opacity: 0.9;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-outline:active {
+  background: var(--border);
+}
+
+/* ============================================
+   Tema & Tentang
+   ============================================ */
+
+.theme-desc,
+.about-text {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.theme-desc {
+  margin-bottom: 12px;
+}
+
+.theme-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.theme-btn.active {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.theme-btn-default {
+  background: #0f766e;
+}
+
+.theme-btn-dark {
+  background: #1e293b;
+}
+
+.theme-btn-gold {
+  background: #b45309;
+}
+
+/* ============================================
+   Bottom Navigation
+   ============================================ */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 calc(10px + var(--safe-bottom));
+  z-index: 100;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 2px 10px;
+}
+
+.nav-btn.active {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
 }
 
 /* ============================================
@@ -296,56 +573,26 @@ body {
 
 .toast {
   position: fixed;
-  bottom: calc(16px + var(--safe-bottom));
+  bottom: calc(74px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
-  background: var(--bg-card-hover);
-  color: var(--text);
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   z-index: 1000;
-  animation: slideUp 0.3s ease;
   max-width: 90vw;
   text-align: center;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+[data-theme="dark"] .toast {
+  background: #334155;
 }
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.schedule-item:nth-child(1) { animation-delay: 0.05s; }
-.schedule-item:nth-child(2) { animation-delay: 0.1s; }
-.schedule-item:nth-child(3) { animation-delay: 0.15s; }
-.schedule-item:nth-child(4) { animation-delay: 0.2s; }
-.schedule-item:nth-child(5) { animation-delay: 0.25s; }
-.schedule-item:nth-child(6) { animation-delay: 0.3s; }
-.schedule-item:nth-child(7) { animation-delay: 0.35s; }
-.schedule-item:nth-child(8) { animation-delay: 0.4s; }
 
 /* ============================================
-   Mode standalone (aplikasi terinstall)
-   Sembunyikan tombol install saat aplikasi
-   berjalan sebagai aplikasi native
+   Standalone PWA
    ============================================ */
 
 @media (display-mode: standalone) {
@@ -355,59 +602,21 @@ body {
 }
 
 /* ============================================
-   Light mode (native)
+   Small mobile tweak
    ============================================ */
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f1f5f9;
-    --bg-card: #ffffff;
-    --bg-card-hover: #e2e8f0;
-    --text: #0f172a;
-    --text-muted: #64748b;
-    --border: #cbd5e1;
+@media (max-width: 380px) {
+  .header-top {
+    flex-wrap: wrap;
   }
 
-  .app-header {
-    background: linear-gradient(135deg, #ffffff, #e0f2fe);
-    border-bottom: 1px solid var(--border);
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
-  .brand h1 {
-    color: #0f172a;
-  }
-
-  .location-bar {
-    color: #64748b;
-  }
-
-  .schedule-item.next {
-    background: linear-gradient(135deg, #e0f2fe, #f1f5f9);
-  }
-
-  .schedule-item.next .schedule-time {
-    color: #0284c7;
-  }
-}
-
-/* ============================================
-   Mobile responsive
-   ============================================ */
-
-@media (max-width: 480px) {
-  .brand h1 {
-    font-size: 1rem;
-  }
-
-  .schedule-item {
-    padding: 10px 14px;
-  }
-
-  .schedule-item .schedule-name {
-    font-size: 0.9rem;
-  }
-
-  .schedule-item .schedule-time {
-    font-size: 1rem;
+  .city-select {
+    flex: 1;
+    max-width: none;
   }
 }
