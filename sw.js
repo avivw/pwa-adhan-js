@@ -1,4 +1,6 @@
-const CACHE_NAME = 'jadwal-sholat-adhan-v4';
+// Diperbarui otomatis oleh scripts/update-cache-name.js (saat git commit)
+// Diperbarui otomatis oleh scripts/update-cache-name.js (saat git commit)
+const CACHE_NAME = 'jadwal-sholat-adhan-004273bd';
 const ASSETS = [
   './',
   './index.html',
@@ -11,11 +13,11 @@ const ASSETS = [
   './icons/screenshot.svg'
 ];
 
-// Install: cache semua aset inti yang benar-benar ada
+// Install: cache semua aset inti terbaru (bypass HTTP cache browser)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -63,26 +65,32 @@ async function networkFirst(request) {
   }
 }
 
-// Fetch: cache-first untuk aset lokal, network-first untuk CDN dan API
+function isCodeAsset(url) {
+  return /\.(html|css|js|json)$/i.test(url.pathname) || url.pathname.endsWith('/');
+}
+
+// Fetch: network-first untuk HTML/CSS/JS/manifest, CDN, dan API; cache-first untuk aset statis lain (mis. ikon)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  if (url.origin !== self.location.origin) {
-    event.respondWith(networkFirst(event.request));
+  if (url.origin !== self.location.origin || event.request.mode === 'navigate' || isCodeAsset(url)) {
+    event.respondWith(
+      networkFirst(event.request).catch(async () => {
+        if (event.request.mode === 'navigate') {
+          const fallback = await caches.match('./index.html');
+          if (fallback) return fallback;
+        }
+        return Response.error();
+      })
+    );
     return;
   }
 
   event.respondWith(
-    cacheFirst(event.request).catch(async () => {
-      if (event.request.mode === 'navigate') {
-        const fallback = await caches.match('./index.html');
-        if (fallback) return fallback;
-      }
-      return Response.error();
-    })
+    cacheFirst(event.request).catch(() => Response.error())
   );
 });
 
