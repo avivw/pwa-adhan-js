@@ -1,6 +1,6 @@
 // Diperbarui otomatis oleh scripts/update-cache-name.js (saat git commit)
 // Diperbarui otomatis oleh scripts/update-cache-name.js (saat git commit)
-const CACHE_NAME = 'jadwal-sholat-adhan-004273bd';
+const CACHE_NAME = 'jadwal-sholat-adhan-2fdbd4cf';
 const ASSETS = [
   './',
   './index.html',
