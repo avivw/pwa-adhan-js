@@ -85,16 +85,39 @@
       <div class="card">
         <h3>Arah Kiblat</h3>
         <div class="compass-wrap">
-          <div class="compass">
-            <span class="compass-north">U</span>
-            <span class="compass-east">T</span>
-            <span class="compass-south">S</span>
-            <span class="compass-west">B</span>
-            <div class="qibla-arrow" id="qiblaArrow"></div>
+          <div class="compass" id="compass">
+            <div class="compass-pointer" aria-hidden="true"></div>
+            <div class="compass-dial" id="compassDial">
+              <span class="compass-north">U</span>
+              <span class="compass-east">T</span>
+              <span class="compass-south">S</span>
+              <span class="compass-west">B</span>
+              <div class="qibla-arrow" id="qiblaArrow"></div>
+            </div>
+            <div class="compass-center" aria-hidden="true"></div>
           </div>
-          <p><strong id="qiblaDegree">--°</strong> dari arah Utara</p>
+
+          <p class="qibla-angle-text"><strong id="qiblaDegree">--°</strong> dari arah Utara</p>
+
+          <div class="compass-metrics" id="compassMetrics" hidden>
+            <span class="metric-chip">Arah HP: <strong id="compassHeading">--°</strong></span>
+            <span class="metric-chip guidance-chip" id="qiblaGuidance">Memuat sensor...</span>
+          </div>
+
+          <button type="button" id="btnCompassToggle" class="compass-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+            <span id="compassBtnLabel">Aktifkan Kompas</span>
+          </button>
+
+          <p class="compass-status" id="compassStatus" role="status" aria-live="polite">
+            Mode manual aktif. Arahkan bagian atas HP ke Utara atau aktifkan sensor kompas untuk panduan langsung.
+          </p>
+
           <small class="muted-note">
-            Arahkan bagian atas HP ke Utara untuk melihat posisi Ka'bah dari <span id="qiblaLocation">Kudus</span>.
+            Posisi Ka'bah dihitung dari <span id="qiblaLocation">Kudus</span>. Jauhkan HP dari benda logam atau magnet saat menggunakan kompas.
           </small>
         </div>
       </div>

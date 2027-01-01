@@ -17,8 +17,14 @@ Aplikasi jadwal sholat, arah kiblat, dan kalender Hijriah berbasis Progressive W
 - Penyimpanan lokasi terakhir di `localStorage`
 
 ### Arah Kiblat
-- Kompas visual sederhana dengan jarum penunjuk ke arah Ka'bah beserta sudut derajat dari arah Utara
-- Perhitungan menggunakan `adhan.Qibla` dengan fallback rumus trigonometri lokal jika pustaka belum termuat
+- Kompas visual dengan jarum penunjuk ke arah Ka'bah beserta sudut derajat dari arah Utara
+- Dukungan **sensor kompas lintas platform** (`DeviceOrientationEvent`):
+  - **iOS Safari (13+)**: meminta izin sensor secara eksplisit (`DeviceOrientationEvent.requestPermission()`) saat tombol **Aktifkan Kompas** ditekan, membaca `webkitCompassHeading` beserta indikator akurasi kalibrasi (`webkitCompassAccuracy`)
+  - **Android Chrome / Browser W3C**: memprioritaskan `deviceorientationabsolute`, dengan fallback ke `deviceorientation` serta kompensasi kemiringan (*tilt*) dan orientasi layar
+  - **Panduan langsung**: menampilkan arah hadap HP, instruksi putar kiri/kanan, penanda hijau + getaran singkat (`navigator.vibrate`) saat sudah menghadap Kiblat (±5°), serta penghalusan rotasi agar bebas lonjakan di batas 0°/360°
+  - **Fallback otomatis**: kembali ke mode manual jika bukan HTTPS, izin ditolak, browser tidak mendukung, atau data sensor tidak terdeteksi
+  - Otomatis menjeda listener sensor saat berpindah tab atau halaman tidak aktif untuk menghemat baterai
+- Perhitungan sudut kiblat menggunakan `adhan.Qibla` dengan fallback rumus trigonometri lokal jika pustaka belum termuat
 
 ### Kalender Hijriah
 - Badge tanggal Hijriah di header dan ringkasan di tab **Hijriah**
@@ -72,7 +78,7 @@ Layani folder ini melalui server lokal (misalnya Laragon):
 
 1. Letakkan folder ini di `C:\laragon\www\pwa-adhan-js`
 2. Buka `http://localhost/pwa-adhan-js/` di browser
-3. Untuk fitur PWA lengkap (instalasi aplikasi dan geolokasi akurat), gunakan melalui **HTTPS**
+3. Untuk fitur PWA lengkap (instalasi aplikasi, geolokasi akurat, dan **sensor kompas**), gunakan melalui **HTTPS**
 
 ### Parameter URL yang didukung
 - `?view=today` — langsung membuka jadwal hari ini

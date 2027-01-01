@@ -66,12 +66,28 @@ const state = {
   latitude: CITIES[0].lat,
   longitude: CITIES[0].lon,
   locationName: CITIES[0].name,
+  qiblaAngle: 0,
+  activeTab: 'jadwal',
   prayerTimes: null,
   todayPrayerTimes: null,
   tomorrowPrayerTimes: null,
   countdownDateKey: '',
   deferredPrompt: null,
-  toastTimer: null
+  toastTimer: null,
+  compass: {
+    enabled: false,
+    listening: false,
+    hasData: false,
+    usingAbsolute: false,
+    rawHeading: null,
+    displayHeading: 0,
+    accuracy: null,
+    isAbsoluteHeading: false,
+    aligned: false,
+    rafId: null,
+    timeoutId: null,
+    lastStatusKey: ''
+  }
 };
 
 // ============================================
@@ -93,9 +109,17 @@ const elements = {
   dateGregorian: document.getElementById('dateGregorian'),
   locationName: document.getElementById('locationName'),
   prayerList: document.getElementById('prayerList'),
+  compass: document.getElementById('compass'),
+  compassDial: document.getElementById('compassDial'),
   qiblaArrow: document.getElementById('qiblaArrow'),
   qiblaDegree: document.getElementById('qiblaDegree'),
   qiblaLocation: document.getElementById('qiblaLocation'),
+  compassMetrics: document.getElementById('compassMetrics'),
+  compassHeading: document.getElementById('compassHeading'),
+  qiblaGuidance: document.getElementById('qiblaGuidance'),
+  btnCompassToggle: document.getElementById('btnCompassToggle'),
+  compassBtnLabel: document.getElementById('compassBtnLabel'),
+  compassStatus: document.getElementById('compassStatus'),
   offlineStatus: document.getElementById('offlineStatus'),
   toast: document.getElementById('toast')
 };
@@ -285,6 +309,106 @@ function calculateQiblaFallback(lat, lon) {
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
+const COMPASS_ALIGN_THRESHOLD = 5;
+const COMPASS_LOW_ACCURACY_THRESHOLD = 35;
+const COMPASS_TIMEOUT_MS = 3500;
+const DEG_TO_RAD = Math.PI / 180;
+const RAD_TO_DEG = 180 / Math.PI;
+
+function normalizeAngle(deg) {
+  return ((deg % 360) + 360) % 360;
+}
+
+function shortestAngleDelta(fromDeg, toDeg) {
+  return ((toDeg - fromDeg + 540) % 360) - 180;
+}
+
+function getScreenOrientationAngle() {
+  if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+    return window.screen.orientation.angle;
+  }
+  if (typeof window.orientation === 'number') {
+    return window.orientation;
+  }
+  return 0;
+}
+
+function computeHeadingFromEuler(alpha, beta, gamma) {
+  const screenAngle = getScreenOrientationAngle();
+  const a = alpha * DEG_TO_RAD;
+  const b = Number.isFinite(beta) ? beta * DEG_TO_RAD : 0;
+  const g = Number.isFinite(gamma) ? gamma * DEG_TO_RAD : 0;
+
+  const sinA = Math.sin(a);
+  const cosA = Math.cos(a);
+  const sinB = Math.sin(b);
+  const cosB = Math.cos(b);
+  const sinG = Math.sin(g);
+  const cosG = Math.cos(g);
+
+  let east;
+  let north;
+
+  if (Math.abs(cosB) >= 0.25) {
+    // HP datar / miring normal: gunakan proyeksi sumbu atas (+Y) ke bidang horizontal
+    east = -sinA * cosB;
+    north = cosA * cosB;
+  } else {
+    // HP hampir tegak: gunakan proyeksi arah belakang kamera (-Z)
+    east = -cosA * sinG - sinA * sinB * cosG;
+    north = -sinA * sinG + cosA * sinB * cosG;
+  }
+
+  const headingRad = Math.atan2(east, north);
+  return normalizeAngle(headingRad * RAD_TO_DEG + screenAngle);
+}
+
+function extractCompassReading(event, fromAbsoluteEvent) {
+  // iOS Safari (13+): webkitCompassHeading relatif ke Utara magnetik (searah jarum jam)
+  if (typeof event.webkitCompassHeading === 'number' && Number.isFinite(event.webkitCompassHeading)) {
+    const screenAngle = getScreenOrientationAngle();
+    const accuracy = typeof event.webkitCompassAccuracy === 'number' && Number.isFinite(event.webkitCompassAccuracy)
+      ? event.webkitCompassAccuracy
+      : null;
+    return {
+      heading: normalizeAngle(event.webkitCompassHeading + screenAngle),
+      isAbsolute: true,
+      accuracy
+    };
+  }
+
+  // Android Chrome / Firefox / W3C DeviceOrientationEvent
+  if (typeof event.alpha !== 'number' || !Number.isFinite(event.alpha)) {
+    return null;
+  }
+
+  const isAbsolute = Boolean(fromAbsoluteEvent || event.absolute === true);
+  return {
+    heading: computeHeadingFromEuler(event.alpha, event.beta, event.gamma),
+    isAbsolute,
+    accuracy: null
+  };
+}
+
+function setCompassStatus(message, tone = '', statusKey = '') {
+  if (!elements.compassStatus) return;
+  if (statusKey && state.compass.lastStatusKey === statusKey && elements.compassStatus.textContent === message) {
+    return;
+  }
+  state.compass.lastStatusKey = statusKey;
+  elements.compassStatus.textContent = message;
+  elements.compassStatus.classList.remove('is-aligned', 'is-warning', 'is-error');
+  if (tone) {
+    elements.compassStatus.classList.add(tone);
+  }
+}
+
+function updateCompassButtonUI() {
+  if (!elements.btnCompassToggle || !elements.compassBtnLabel) return;
+  elements.btnCompassToggle.classList.toggle('active', state.compass.enabled);
+  elements.compassBtnLabel.textContent = state.compass.enabled ? 'Matikan Kompas' : 'Aktifkan Kompas';
+}
+
 function updateQibla() {
   let qibla;
   if (typeof adhan !== 'undefined' && typeof adhan.Qibla === 'function') {
@@ -294,14 +418,307 @@ function updateQibla() {
     qibla = calculateQiblaFallback(state.latitude, state.longitude);
   }
 
+  state.qiblaAngle = normalizeAngle(qibla);
+
   if (elements.qiblaDegree) {
-    elements.qiblaDegree.textContent = `${qibla.toFixed(1)}°`;
+    elements.qiblaDegree.textContent = `${state.qiblaAngle.toFixed(1)}°`;
   }
   if (elements.qiblaArrow) {
-    elements.qiblaArrow.style.transform = `rotate(${qibla}deg)`;
+    elements.qiblaArrow.style.transform = `rotate(${state.qiblaAngle}deg)`;
   }
   if (elements.qiblaLocation) {
     elements.qiblaLocation.textContent = state.locationName;
+  }
+
+  if (state.compass.hasData && state.compass.rawHeading !== null) {
+    updateCompassReadout(state.compass.rawHeading);
+  }
+}
+
+function updateCompassReadout(heading) {
+  if (elements.compassMetrics) {
+    elements.compassMetrics.hidden = false;
+  }
+  if (elements.compassHeading) {
+    elements.compassHeading.textContent = `${Math.round(heading)}°`;
+  }
+
+  const diff = shortestAngleDelta(heading, state.qiblaAngle);
+  const absDiff = Math.round(Math.abs(diff));
+  const isAligned = Math.abs(diff) <= COMPASS_ALIGN_THRESHOLD;
+
+  if (elements.compass) {
+    elements.compass.classList.toggle('aligned', isAligned);
+  }
+  if (elements.qiblaGuidance) {
+    elements.qiblaGuidance.classList.toggle('aligned', isAligned);
+    if (isAligned) {
+      elements.qiblaGuidance.textContent = '✓ Menghadap Kiblat';
+    } else if (diff > 0) {
+      elements.qiblaGuidance.textContent = `Putar kanan ${absDiff}°`;
+    } else {
+      elements.qiblaGuidance.textContent = `Putar kiri ${absDiff}°`;
+    }
+  }
+
+  if (isAligned && !state.compass.aligned) {
+    try {
+      if (typeof navigator.vibrate === 'function') {
+        navigator.vibrate(40);
+      }
+    } catch {
+      // Abaikan jika browser memblokir vibrasi
+    }
+  }
+  state.compass.aligned = isAligned;
+
+  const { accuracy, isAbsoluteHeading } = state.compass;
+  if (isAligned) {
+    setCompassStatus('Alhamdulillah, bagian atas HP sudah mengarah ke Kiblat.', 'is-aligned', 'aligned');
+  } else if (accuracy !== null && (accuracy < 0 || accuracy > COMPASS_LOW_ACCURACY_THRESHOLD)) {
+    const accText = accuracy > 0 ? ` (±${Math.round(accuracy)}°)` : '';
+    setCompassStatus(
+      `Akurasi kompas rendah${accText}. Gerakkan HP membentuk angka 8 untuk kalibrasi.`,
+      'is-warning',
+      'low-acc'
+    );
+  } else if (!isAbsoluteHeading) {
+    setCompassStatus(
+      'Menggunakan sensor orientasi relatif (bukan Utara magnetik). Pastikan perangkat mendukung magnetometer atau cek manual.',
+      'is-warning',
+      'relative'
+    );
+  } else {
+    setCompassStatus(
+      'Kompas aktif. Putar HP perlahan hingga ikon Ka\'bah berada di panah atas.',
+      '',
+      'active'
+    );
+  }
+}
+
+function renderCompassFrame() {
+  if (!state.compass.listening) {
+    state.compass.rafId = null;
+    return;
+  }
+
+  if (state.compass.hasData && state.compass.rawHeading !== null) {
+    const delta = shortestAngleDelta(state.compass.displayHeading, state.compass.rawHeading);
+    if (Math.abs(delta) < 0.08) {
+      state.compass.displayHeading += delta;
+    } else {
+      state.compass.displayHeading += delta * 0.22;
+    }
+
+    if (elements.compassDial) {
+      elements.compassDial.style.transform = `rotate(${-state.compass.displayHeading}deg)`;
+    }
+  }
+
+  state.compass.rafId = requestAnimationFrame(renderCompassFrame);
+}
+
+function handleDeviceOrientation(event, fromAbsoluteEvent) {
+  if (!state.compass.listening) return;
+
+  // Abaikan event relatif jika sensor absolut sudah tersedia
+  if (!fromAbsoluteEvent && state.compass.usingAbsolute && typeof event.webkitCompassHeading !== 'number') {
+    return;
+  }
+
+  const reading = extractCompassReading(event, fromAbsoluteEvent);
+  if (!reading) return;
+
+  if (fromAbsoluteEvent || typeof event.webkitCompassHeading === 'number') {
+    state.compass.usingAbsolute = true;
+  }
+
+  clearTimeout(state.compass.timeoutId);
+  state.compass.timeoutId = null;
+
+  const isFirstSample = !state.compass.hasData;
+  state.compass.hasData = true;
+  state.compass.rawHeading = reading.heading;
+  state.compass.isAbsoluteHeading = reading.isAbsolute;
+  state.compass.accuracy = reading.accuracy;
+
+  if (isFirstSample) {
+    state.compass.displayHeading = reading.heading;
+    elements.compass?.classList.add('live');
+    if (elements.compassDial) {
+      elements.compassDial.style.transform = `rotate(${-reading.heading}deg)`;
+    }
+  }
+
+  updateCompassReadout(reading.heading);
+}
+
+function handleOrientationAbsolute(event) {
+  handleDeviceOrientation(event, true);
+}
+
+function handleOrientationStandard(event) {
+  handleDeviceOrientation(event, false);
+}
+
+function detachCompassListeners() {
+  if (!state.compass.listening) return;
+
+  state.compass.listening = false;
+  window.removeEventListener('deviceorientationabsolute', handleOrientationAbsolute, true);
+  window.removeEventListener('deviceorientation', handleOrientationStandard, true);
+
+  clearTimeout(state.compass.timeoutId);
+  state.compass.timeoutId = null;
+
+  if (state.compass.rafId !== null) {
+    cancelAnimationFrame(state.compass.rafId);
+    state.compass.rafId = null;
+  }
+}
+
+function attachCompassListeners() {
+  if (state.compass.listening) return;
+
+  if (typeof window.DeviceOrientationEvent === 'undefined') {
+    state.compass.enabled = false;
+    updateCompassButtonUI();
+    setCompassStatus(
+      'Browser atau perangkat ini tidak mendukung sensor kompas. Gunakan mode manual dari arah Utara.',
+      'is-error',
+      'unsupported'
+    );
+    return;
+  }
+
+  state.compass.listening = true;
+  state.compass.hasData = false;
+  state.compass.usingAbsolute = false;
+  state.compass.rawHeading = null;
+  state.compass.accuracy = null;
+  state.compass.isAbsoluteHeading = false;
+  state.compass.aligned = false;
+
+  if ('ondeviceorientationabsolute' in window) {
+    window.addEventListener('deviceorientationabsolute', handleOrientationAbsolute, true);
+  }
+  window.addEventListener('deviceorientation', handleOrientationStandard, true);
+
+  setCompassStatus('Menunggu data sensor kompas...', '', 'waiting');
+  state.compass.rafId = requestAnimationFrame(renderCompassFrame);
+
+  clearTimeout(state.compass.timeoutId);
+  state.compass.timeoutId = setTimeout(() => {
+    if (!state.compass.hasData && state.compass.listening) {
+      detachCompassListeners();
+      state.compass.enabled = false;
+      resetCompassVisual();
+      updateCompassButtonUI();
+      setCompassStatus(
+        'Data sensor kompas tidak terdeteksi di perangkat ini. Gunakan mode manual dari arah Utara.',
+        'is-warning',
+        'no-data'
+      );
+    }
+  }, COMPASS_TIMEOUT_MS);
+}
+
+function resetCompassVisual() {
+  elements.compass?.classList.remove('live', 'aligned');
+  if (elements.compassDial) {
+    elements.compassDial.style.transform = 'rotate(0deg)';
+  }
+  if (elements.compassMetrics) {
+    elements.compassMetrics.hidden = true;
+  }
+  if (elements.qiblaGuidance) {
+    elements.qiblaGuidance.classList.remove('aligned');
+  }
+  state.compass.aligned = false;
+  state.compass.hasData = false;
+  state.compass.rawHeading = null;
+}
+
+function disableCompass() {
+  state.compass.enabled = false;
+  detachCompassListeners();
+  resetCompassVisual();
+  updateCompassButtonUI();
+  setCompassStatus(
+    'Mode manual aktif. Arahkan bagian atas HP ke Utara atau aktifkan sensor kompas untuk panduan langsung.',
+    '',
+    'manual'
+  );
+}
+
+async function enableCompass() {
+  if (!window.isSecureContext) {
+    setCompassStatus(
+      'Sensor kompas memerlukan koneksi HTTPS (atau localhost). Gunakan mode manual dari arah Utara.',
+      'is-error',
+      'insecure'
+    );
+    showToast('Kompas memerlukan HTTPS');
+    return;
+  }
+
+  if (typeof window.DeviceOrientationEvent === 'undefined') {
+    setCompassStatus(
+      'Browser atau perangkat ini tidak mendukung sensor kompas. Gunakan mode manual dari arah Utara.',
+      'is-error',
+      'unsupported'
+    );
+    return;
+  }
+
+  // iOS 13+ memerlukan izin eksplisit dari interaksi pengguna
+  if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+    try {
+      const permission = await window.DeviceOrientationEvent.requestPermission();
+      if (permission !== 'granted') {
+        state.compass.enabled = false;
+        updateCompassButtonUI();
+        setCompassStatus(
+          'Izin sensor kompas ditolak. Aktifkan akses Gerak & Orientasi di pengaturan browser atau gunakan mode manual.',
+          'is-error',
+          'denied'
+        );
+        return;
+      }
+    } catch (error) {
+      console.error('Error meminta izin kompas:', error);
+      state.compass.enabled = false;
+      updateCompassButtonUI();
+      setCompassStatus(
+        'Gagal meminta izin sensor kompas. Coba lagi atau gunakan mode manual dari arah Utara.',
+        'is-error',
+        'perm-error'
+      );
+      return;
+    }
+  }
+
+  state.compass.enabled = true;
+  updateCompassButtonUI();
+  attachCompassListeners();
+}
+
+function toggleCompass() {
+  if (state.compass.enabled) {
+    disableCompass();
+  } else {
+    enableCompass();
+  }
+}
+
+function syncCompassLifecycle() {
+  if (!state.compass.enabled) return;
+
+  if (state.activeTab === 'kiblat' && !document.hidden) {
+    attachCompassListeners();
+  } else {
+    detachCompassListeners();
   }
 }
 
@@ -586,12 +1003,14 @@ function loadSavedLocation() {
 // ============================================
 
 function switchTab(tabId) {
+  state.activeTab = tabId;
   document.querySelectorAll('.tab-content').forEach((section) => {
     section.classList.toggle('active', section.id === `tab-${tabId}`);
   });
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === tabId);
   });
+  syncCompassLifecycle();
 }
 
 // ============================================
@@ -742,6 +1161,9 @@ function bindEvents() {
   elements.btnPrev?.addEventListener('click', () => changeDate(-1));
   elements.btnToday?.addEventListener('click', goToToday);
   elements.btnNext?.addEventListener('click', () => changeDate(1));
+  elements.btnCompassToggle?.addEventListener('click', toggleCompass);
+
+  document.addEventListener('visibilitychange', syncCompassLifecycle);
 
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));

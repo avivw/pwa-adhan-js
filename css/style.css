@@ -301,19 +301,75 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 0;
+  padding: 12px 0 4px;
 }
 
 .compass {
-  width: 180px;
-  height: 180px;
+  width: 204px;
+  height: 204px;
   border: 6px solid var(--primary);
   border-radius: 50%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-top: 8px;
+  margin-bottom: 14px;
+  background: radial-gradient(circle at center, var(--bg) 0%, var(--card) 72%);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.compass.aligned {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.18), inset 0 0 0 1px rgba(22, 163, 74, 0.35);
+}
+
+.compass-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 11px solid var(--primary);
+  z-index: 3;
+  transition: border-bottom-color 0.25s ease;
+}
+
+.compass.aligned .compass-pointer {
+  border-bottom-color: #16a34a;
+}
+
+.compass-dial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  will-change: transform;
+  transform: rotate(0deg);
+}
+
+.compass:not(.live) .compass-dial {
+  transition: transform 0.35s ease;
+}
+
+.compass-center {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--card);
+  z-index: 2;
+  transition: background 0.25s ease;
+}
+
+.compass.aligned .compass-center {
+  background: #16a34a;
 }
 
 .compass-north,
@@ -321,51 +377,158 @@ body {
 .compass-south,
 .compass-west {
   position: absolute;
-  font-weight: bold;
+  font-weight: 700;
   font-size: 12px;
   color: var(--muted);
+  user-select: none;
 }
 
 .compass-north {
-  top: 6px;
+  top: 7px;
   color: #ef4444;
   font-size: 13px;
 }
 
 .compass-south {
-  bottom: 6px;
+  bottom: 7px;
 }
 
 .compass-east {
-  right: 8px;
+  right: 9px;
 }
 
 .compass-west {
-  left: 8px;
+  left: 9px;
 }
 
 .qibla-arrow {
   width: 4px;
-  height: 130px;
+  height: 146px;
   background: linear-gradient(to top, transparent 50%, var(--primary) 50%);
   position: absolute;
-  transition: transform 0.5s ease;
+  border-radius: 2px;
+  will-change: transform;
+  transition: transform 0.5s ease, background 0.25s ease;
+}
+
+.compass.aligned .qibla-arrow {
+  background: linear-gradient(to top, transparent 50%, #16a34a 50%);
 }
 
 .qibla-arrow::after {
   content: "🕋";
   position: absolute;
-  top: -12px;
+  top: -13px;
   left: -9px;
   font-size: 18px;
+}
+
+.qibla-angle-text {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.compass-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.guidance-chip {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.guidance-chip.aligned {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.compass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.compass-btn:active {
+  opacity: 0.9;
+}
+
+.compass-btn.active {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.compass-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.compass-status {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  max-width: 340px;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.compass-status.is-aligned {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+  font-weight: 600;
+}
+
+.compass-status.is-warning {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.compass-status.is-error {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
 }
 
 .muted-note {
   color: var(--muted);
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 12px;
-  max-width: 300px;
+  max-width: 320px;
+  line-height: 1.4;
 }
 
 /* ============================================
