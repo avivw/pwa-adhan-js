@@ -13,10 +13,7 @@
 const CONFIG = {
   defaultMethod: 'singapore',
   storageLocationKey: 'jadwal-sholat-location',
-  storageInstalledKey: 'jadwal-sholat-installed',
-  storageHabitsKey: 'habits',
-  storageTasbihKey: 'tasbih',
-  storageThemeKey: 'theme'
+  storageInstalledKey: 'jadwal-sholat-installed'
 };
 
 const CITIES = [
@@ -60,20 +57,6 @@ const HIJRI_MONTHS = [
 
 const FARDHU_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-const HABITS = [
-  'Sholat Dhuha',
-  "Tilawah Al-Qur'an",
-  'Dzikir Pagi & Petang',
-  'Sholat Rawatib',
-  'Sedekah Harian'
-];
-
-const THEME_COLORS = {
-  default: '#0f766e',
-  dark: '#0f172a',
-  gold: '#b45309'
-};
-
 // ============================================
 // State
 // ============================================
@@ -88,8 +71,6 @@ const state = {
   tomorrowPrayerTimes: null,
   countdownDateKey: '',
   deferredPrompt: null,
-  savedHabits: {},
-  tasbih: 0,
   toastTimer: null
 };
 
@@ -98,7 +79,6 @@ const state = {
 // ============================================
 
 const elements = {
-  themeColorMeta: document.getElementById('themeColorMeta'),
   citySelect: document.getElementById('citySelect'),
   btnInstall: document.getElementById('btnInstall'),
   btnLocate: document.getElementById('btnLocate'),
@@ -116,10 +96,6 @@ const elements = {
   qiblaArrow: document.getElementById('qiblaArrow'),
   qiblaDegree: document.getElementById('qiblaDegree'),
   qiblaLocation: document.getElementById('qiblaLocation'),
-  checklistContainer: document.getElementById('checklistContainer'),
-  tasbihCount: document.getElementById('tasbihCount'),
-  btnTasbihAdd: document.getElementById('btnTasbihAdd'),
-  btnTasbihReset: document.getElementById('btnTasbihReset'),
   offlineStatus: document.getElementById('offlineStatus'),
   toast: document.getElementById('toast')
 };
@@ -606,92 +582,8 @@ function loadSavedLocation() {
 }
 
 // ============================================
-// Pelacak Ibadah & Tasbih
+// Navigasi Tab
 // ============================================
-
-function loadHabits() {
-  const stored = readJson(CONFIG.storageHabitsKey, { date: '', values: {} });
-  state.savedHabits = stored && stored.date === localDateKey() && stored.values ? stored.values : {};
-}
-
-function renderHabits() {
-  if (!elements.checklistContainer) return;
-
-  elements.checklistContainer.innerHTML = '';
-  HABITS.forEach((habit, index) => {
-    const label = document.createElement('label');
-    label.className = 'check-item';
-
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = Boolean(state.savedHabits[index]);
-    checkbox.addEventListener('change', () => toggleHabit(index));
-
-    const span = document.createElement('span');
-    span.textContent = habit;
-
-    label.appendChild(checkbox);
-    label.appendChild(span);
-    elements.checklistContainer.appendChild(label);
-  });
-}
-
-function toggleHabit(index) {
-  state.savedHabits[index] = !state.savedHabits[index];
-  localStorage.setItem(
-    CONFIG.storageHabitsKey,
-    JSON.stringify({
-      date: localDateKey(),
-      values: state.savedHabits
-    })
-  );
-}
-
-function loadTasbih() {
-  state.tasbih = Number(localStorage.getItem(CONFIG.storageTasbihKey)) || 0;
-  if (elements.tasbihCount) {
-    elements.tasbihCount.textContent = String(state.tasbih);
-  }
-}
-
-function addTasbih() {
-  state.tasbih += 1;
-  localStorage.setItem(CONFIG.storageTasbihKey, String(state.tasbih));
-  if (elements.tasbihCount) {
-    elements.tasbihCount.textContent = String(state.tasbih);
-  }
-}
-
-function resetTasbih() {
-  state.tasbih = 0;
-  localStorage.setItem(CONFIG.storageTasbihKey, '0');
-  if (elements.tasbihCount) {
-    elements.tasbihCount.textContent = '0';
-  }
-}
-
-// ============================================
-// Tema & Navigasi Tab
-// ============================================
-
-function setTheme(theme) {
-  const validTheme = THEME_COLORS[theme] ? theme : 'default';
-  if (validTheme === 'default') {
-    document.documentElement.removeAttribute('data-theme');
-  } else {
-    document.documentElement.setAttribute('data-theme', validTheme);
-  }
-
-  if (elements.themeColorMeta) {
-    elements.themeColorMeta.setAttribute('content', THEME_COLORS[validTheme]);
-  }
-
-  document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.themeChoice === validTheme);
-  });
-
-  localStorage.setItem(CONFIG.storageThemeKey, validTheme);
-}
 
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach((section) => {
@@ -850,28 +742,18 @@ function bindEvents() {
   elements.btnPrev?.addEventListener('click', () => changeDate(-1));
   elements.btnToday?.addEventListener('click', goToToday);
   elements.btnNext?.addEventListener('click', () => changeDate(1));
-  elements.btnTasbihAdd?.addEventListener('click', addTasbih);
-  elements.btnTasbihReset?.addEventListener('click', resetTasbih);
 
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
-
-  document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-    btn.addEventListener('click', () => setTheme(btn.dataset.themeChoice));
-  });
 }
 
 function init() {
-  setTheme(localStorage.getItem(CONFIG.storageThemeKey) || 'default');
   loadSavedLocation();
   applyViewFromQuery();
   populateCitySelect();
   updateLocationLabel();
   updateDateDisplay();
-  loadHabits();
-  renderHabits();
-  loadTasbih();
   bindEvents();
   setupInstallPrompt();
   registerServiceWorker();

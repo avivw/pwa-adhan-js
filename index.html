@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" id="themeColorMeta" content="#0f766e">
+  <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Jadwal Sholat">
-  <meta name="description" content="Jadwal sholat, arah kiblat, kalender hijriah, dan pelacak ibadah pribadi dengan adhan-js.">
+  <meta name="description" content="Jadwal sholat, arah kiblat, dan kalender hijriah dengan adhan-js.">
   <title>Jadwal Sholat - PWA</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
@@ -113,44 +113,6 @@
         <div class="event-item"><span>Idul Adha</span><strong>10 Dzulhijjah</strong></div>
       </div>
     </section>
-
-    <!-- TAB 4: PELACAK IBADAH -->
-    <section id="tab-ibadah" class="tab-content">
-      <div class="card">
-        <h3>Target Ibadah Harian</h3>
-        <div id="checklistContainer"></div>
-      </div>
-      <div class="card">
-        <h3>Tasbih Digital</h3>
-        <div class="tasbih-box">
-          <div class="tasbih-label">Subhanallah / Alhamdulillah / Allahu Akbar</div>
-          <div class="tasbih-count" id="tasbihCount">0</div>
-          <div class="tasbih-actions">
-            <button type="button" class="btn" id="btnTasbihAdd">+ Hitung Dzikir</button>
-            <button type="button" class="btn-outline" id="btnTasbihReset">Reset</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: KUSTOMISASI -->
-    <section id="tab-tema" class="tab-content">
-      <div class="card">
-        <h3>Kustomisasi Tampilan</h3>
-        <p class="theme-desc">Pilih nuansa warna aplikasi sesuai seleramu:</p>
-        <div class="theme-buttons">
-          <button type="button" class="btn theme-btn theme-btn-default" data-theme-choice="default">Hijau Zamrud</button>
-          <button type="button" class="btn theme-btn theme-btn-dark" data-theme-choice="dark">Mode Gelap</button>
-          <button type="button" class="btn theme-btn theme-btn-gold" data-theme-choice="gold">Klasik Emas</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Tentang Aplikasi</h3>
-        <p class="about-text">
-          Perhitungan jadwal sholat &amp; arah kiblat dilakukan secara lokal di perangkat menggunakan <strong>adhan-js</strong> (metode Singapura / Kemenag RI, madhab Syafi'i).
-        </p>
-      </div>
-    </section>
   </main>
 
   <!-- Bottom Navigation -->
@@ -158,8 +120,6 @@
     <button type="button" class="nav-btn active" data-tab="jadwal">🕌<span>Jadwal</span></button>
     <button type="button" class="nav-btn" data-tab="kiblat">🧭<span>Kiblat</span></button>
     <button type="button" class="nav-btn" data-tab="kalender">📅<span>Hijriah</span></button>
-    <button type="button" class="nav-btn" data-tab="ibadah">📿<span>Ibadah</span></button>
-    <button type="button" class="nav-btn" data-tab="tema">🎨<span>Tema</span></button>
   </nav>
 
   <!-- Toast -->

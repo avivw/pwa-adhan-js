@@ -1,7 +1,7 @@
 {
   "name": "Jadwal Sholat - PWA Adhan JS",
   "short_name": "Jadwal Sholat",
-  "description": "Jadwal sholat, arah kiblat, kalender hijriah, dan pelacak ibadah pribadi dengan adhan-js",
+  "description": "Jadwal sholat, arah kiblat, dan kalender hijriah dengan adhan-js",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
